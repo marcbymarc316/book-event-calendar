@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--paper:light-dark(#fff,#181a2b);--ink:light-dark(#25284a,#f1ebf3);--mute:light-dark(#62657f,#aeb0c8);--line:light-dark(#dcdce6,#363a57);--pink:light-dark(#f7d3e3,#35284a);--soft:light-dark(#faf7fa,#1f2236);--red:light-dark(#cf1722,#ff7b80);--blue:light-dark(#1d5fb8,#86b6ff);--btn:light-dark(#2f3358,#f7d3e3);--onbtn:light-dark(#fff,#25284a);--hit:light-dark(#ffe98a,#6a5a1c)}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#181a2b);--ink:light-dark(#25284a,#f1ebf3);--mute:light-dark(#62657f,#aeb0c8);--line:light-dark(#dcdce6,#363a57);--head:#EFE8DD;--soft:light-dark(#faf7fa,#1f2236);--red:light-dark(#cf1722,#ff7b80);--blue:light-dark(#1d5fb8,#86b6ff);--btn:light-dark(#2f3358,#EFE8DD);--onbtn:light-dark(#fff,#25284a);--hit:light-dark(#ffe98a,#6a5a1c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -18,7 +18,7 @@ input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);bo
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--pink);padding-block:20px}
+header{color-scheme:light;background:var(--head);color:var(--ink);padding-block:20px}
 header h1{font-size:16px;font-weight:600;margin:0 0 6px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
 .per{display:flex;align-items:center;gap:8px}
@@ -45,13 +45,27 @@ header h1{font-size:16px;font-weight:600;margin:0 0 6px}
 #tray>p{margin:0;font-size:14px;color:var(--mute);flex:none}#tray>p b{display:block;color:var(--ink)}
 #tray .bar{flex:none;width:250px;margin:0}
 #tray.on{background:var(--hit);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:12px;margin-bottom:14px}.row #tray{margin:0}.row #tray .bar{width:200px}
+#now{display:flex;align-items:center;gap:10px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:102px}
+#now p{margin:0 6px 0 0;flex:none;font-size:14px;line-height:1.35}#now p b{display:block;font-size:22px}
+#now button{flex:none;display:flex;gap:9px;align-items:center;width:196px;min-height:84px;border:0;border-radius:6px;padding:4px;text-align:left;font-size:13px;line-height:1.35;background:color-mix(in oklab,var(--c) 34%,var(--paper))}
+#now .cv{width:51px;height:76px}#now span.cv{font-size:20px}#now b.t,#now i{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#now b.t{font-size:15px;font-weight:600}#now .x{flex:1;overflow:hidden}
+#now .soon i:last-child{display:inline-block;background:var(--red);color:var(--paper);border-radius:4px;padding:0 6px;font-weight:600}#now .fin{opacity:.55}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.flt{grid-template-columns:1fr 1fr}}
 </style>
+<style>
+#due{border-bottom:1px solid var(--line);font-size:14px}#due.hot{background:var(--hit)}
+#due .w{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-block:8px}#duet{flex:1 1 300px}#duet b{margin-right:8px}
+#duet button{min-height:34px;margin:2px 6px 2px 0;padding:2px 10px;text-align:left;font-size:14px}#due .w>button{min-height:38px;font-size:14px}
+#duem{flex-basis:100%;margin:0}
+</style>
+<section id="due" aria-label="마감 3일 전 알림"><div class="w"><div id="duet" role="status"></div><button id="nb-on"></button><button id="ics">알림을 내 캘린더에 추가</button><p id="duem" role="status" hidden></p></div></section>
 <main class="w">
 <div class="flt"><input id="q" type="search" placeholder="도서명, 이벤트명, 담당자 검색" aria-label="검색"><select id="fr" aria-label="유통사"></select><select id="fs" aria-label="진행 단계"></select><label class="ck"><input type="checkbox" id="fk">주요 도서만</label></div>
 <div class="note" id="msg" role="status">이벤트를 불러오는 중입니다.</div>
 <div class="note" id="smp" hidden><span id="smpt"></span><button id="smpx">예시 모두 지우기</button></div>
-<div id="tray"></div>
+<div class="row"><section id="now" aria-label="이달의 이벤트"></section><div id="tray"></div></div>
 <style>
 .cal{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dow,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -220,7 +234,31 @@ function render(){
  const T=sorted().filter(e=>!e.start&&ok(e));$('tray').innerHTML=`<p><b>일정 미정 ${T.length}건</b>${T.length?'날짜로 끌어 놓기':'미룬 이벤트를 여기에 놓으세요'}</p>`+T.map(e=>bar(e)).join('');
  const S=evs.filter(e=>e.sample).length;$('smp').hidden=!S||ro;$('smpt').textContent=`표지 3종으로 만든 예시 ${S}건입니다. 이벤트명, 날짜, 조건은 지어낸 내용입니다.`;
  if(loaded&&!evs.length)note('등록된 이벤트가 없습니다. 새 이벤트를 눌러 시작하세요.');else if(loaded)note(ro?'보기 전용입니다. 수정하려면 소유자에게 편집 권한을 요청하세요.':'');
- $('new').hidden=ro}
+ $('new').hidden=ro;extra()}
+/* 이달의 표지와 마감 알림 */
+const AD=3,left=e=>num(e.end)-now(),dl=k=>k===0?'오늘 마감':k===1?'내일 마감':k+'일 남음';
+function extra(){const y=Y(cur),m=M(cur),a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;
+ const N=sorted().filter(e=>e.start&&num(e.start)<=b&&num(e.end)>=a).sort((p,q)=>num(p.end)-num(q.end));
+ $('now').innerHTML=`<p>${m}월 이벤트<b>${N.length}건</b></p>`+N.map(e=>{const k=left(e),s=num(e.start)-now();return`<button data-op="${E(e.id)}" style="--c:${col(e)}" class="${k<0?'fin':k<=AD&&s<=0?'soon':''}" title="${E([e.book,e.title,rets(e).join(', '),range(e)].join(' / '))}" aria-label="${E(e.book+' '+e.title)}">${cv(e)}<span class="x"><b class="t">${E(e.book)}</b><i>${E(rets(e).join(', ')||'유통사 미정')}</i><i>${k<0?'종료':s>0?'D-'+s:k===0?'오늘 마감':k+'일 남음'}</i></span></button>`}).join('');
+ const A=evs.filter(e=>e.start&&num(e.start)<=now()&&left(e)>=0).sort((p,q)=>left(p)-left(q)),H=A.filter(e=>left(e)<=AD),x=A[0];$('due').classList.toggle('hot',H.length>0);
+ $('duet').innerHTML=H.length?`<b>마감 임박 ${H.length}건</b>`+H.map(e=>`<button data-op="${E(e.id)}">${tag(e)}${E(e.book)}, ${E(rets(e).join(', ')||'유통사 미정')}: ${dl(left(e))}</button>`).join(''):x?`3일 안에 마감하는 이벤트가 없습니다. 다음 마감은 ${E(x.book)} ${ds(num(x.end))}, ${left(x)}일 남았습니다.`:'진행 중인 이벤트가 없습니다.';
+ const on=canN()&&Notification.permission==='granted'&&LS.g('ev-alert')==='1';$('nb-on').textContent=on?'브라우저 알림 끄기':'브라우저 알림 켜기';$('nb-on').hidden=!canN();if(on&&loaded)ring(H)}
+const canN=()=>'Notification'in window;
+function dm(t){$('duem').textContent=t;$('duem').hidden=!t}
+function pop(t,o){try{const n=new Notification(t,o);n.onclick=()=>{focus();n.close()};return true}catch{dm('이 기기에서는 브라우저 알림을 띄울 수 없습니다. 내 캘린더에 추가해 알림을 받아 주세요.');return false}}
+function ring(H){let s={};try{s=JSON.parse(LS.g('ev-rung'))||{}}catch{}let c=false;for(const e of H){if(s[e.id]===e.end)continue;if(!pop(`[${dl(left(e))}] ${e.book}`,{body:`${rets(e).join(', ')||'유통사 미정'}, ${e.title}\n종료일 ${ds(num(e.end))}`,tag:'ev-'+e.id}))break;s[e.id]=e.end;c=true}if(c)LS.s('ev-rung',JSON.stringify(s))}
+$('nb-on').onclick=async()=>{if(LS.g('ev-alert')==='1'&&Notification.permission==='granted'){LS.s('ev-alert','0');dm('브라우저 알림을 껐습니다.');return extra()}
+ const p=await Notification.requestPermission();if(p!=='granted')return dm('브라우저에서 알림이 차단되어 있습니다. 주소창 왼쪽의 사이트 설정에서 알림을 허용해 주세요.');
+ LS.s('ev-alert','1');if(pop('마감 알림을 켰습니다',{body:'종료 3일 전부터 이벤트마다 한 번 알려 드립니다.'}))dm('브라우저 알림을 켰습니다. 이 페이지가 열려 있을 때 알려 드립니다. 닫아 두어도 받으려면 내 캘린더에 추가해 주세요.');extra()};
+/* 종료 3일 전 오전 9시(한국 시간) 일정을 .ics 파일로 만듭니다. */
+function ics(L){const q=s=>String(s).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n'),en=new TextEncoder,z=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const fold=l=>{let o='',n=0;for(const c of l){const k=en.encode(c).length;if(n+k>73){o+='\r\n ';n=1}o+=c;n+=k}return o};
+ const R=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//book-event-calendar//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+ for(const e of L){const d=str(num(e.end)-AD).replace(/-/g,'');R.push('BEGIN:VEVENT',`UID:${e.id}@book-event-calendar`,'DTSTAMP:'+z,`SEQUENCE:${Math.floor(Date.now()/6e4)%1e9}`,`DTSTART:${d}T000000Z`,`DTEND:${d}T001500Z`,'SUMMARY:'+q(`[마감 3일 전] ${e.book}, ${rets(e).join(', ')||'유통사 미정'}`),'DESCRIPTION:'+q(`${e.title}\n기간: ${range(e)}\n조건: ${e.cond||'미정'}\n담당: ${ppl(e)}`),'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:'+q(e.book+' 이벤트 마감 3일 전'),'END:VALARM','END:VEVENT')}
+ return R.concat('END:VCALENDAR').map(fold).join('\r\n')+'\r\n'}
+$('ics').onclick=()=>{const L=sorted().filter(e=>e.start&&!e.sample&&(num(e.end)-AD)*864e5>Date.now());if(!L.length)return dm(evs.some(e=>e.sample)?'추가할 알림이 없습니다. 예시 이벤트와 마감까지 3일이 안 남은 이벤트는 제외됩니다.':'추가할 알림이 없습니다. 마감까지 3일이 안 남은 이벤트는 제외됩니다.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(L)],{type:'text/calendar;charset=utf-8'}));a.download='event-alerts.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);dm(`알림 ${L.length}건이 담긴 event-alerts.ics를 내려받았습니다. 파일을 열어 Outlook, 구글, 휴대폰 캘린더에 추가해 주세요. 종료일이 바뀌면 다시 추가해야 합니다.`)};
+for(const i of['now','due'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-op]'),v=b&&evs.find(x=>x.id===b.dataset.op);if(v)open(v)});
 function note(t){$('msg').textContent=t;$('msg').hidden=!t}
 function opts(){const R=[...new Set([...RET,...evs.flatMap(rets)])],v=$('fr').value;$('fr').innerHTML='<option value="">모든 유통사</option>'+R.map(r=>`<option>${E(r)}</option>`).join('');$('fr').value=R.includes(v)?v:'';
  $('dl-b').innerHTML=[...new Set(evs.map(e=>e.book))].map(b=>`<option value="${E(b)}">`).join('');$('dl-p').innerHTML=[...new Set(evs.flatMap(e=>[e.editor,e.marketer,e.designer,e.ebook]).filter(Boolean))].map(b=>`<option value="${E(b)}">`).join('')}
@@ -319,7 +357,7 @@ render();
  db.collection('events').limit(1000).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(slow);loaded=true;ro=can===false;
   evs=s.docs.map(d=>{const e={...d.data(),id:d.id},g=x=>/^\d{4}-\d\d-\d\d$/.test(x);for(const k of['book','title','cond','editor','marketer','designer','ebook'])e[k]=String(e[k]??'');e.order=+e.order||0;e.stage=STG.includes(e.stage)?e.stage:STG[0];if(!g(e.start)||!g(e.end)){e.start=e.end=''}return e});
   opts();if(drag)stale=true;else render()},()=>{clearTimeout(slow);ro=true;render();note('저장소 연결이 끊겼습니다. 페이지를 다시 열어 주세요.')});
- let day=now();setInterval(()=>{if(now()!==day&&!drag){day=now();render()}},60000);
+ let day=now();setInterval(()=>{if(drag)return;if(now()!==day){day=now();render()}},60000);
 })();
 }
 </script></body></html>
